@@ -1187,13 +1187,16 @@ function onDown(e) {
   if (act) return;
 
   // ペンが近づいただけ（筆圧がほぼ 0）では始めない。筆圧が出た時点から始める
-  if (e.pointerType === 'pen' && !penTouching(e)) { act = { type: 'penwait', pid: e.pointerId }; return; }
+  // ただしサイドボタン（右クリック）を押しているときは、浮かせたままでも画面の移動を始める
+  if (e.pointerType === 'pen' && !penBarrel(e) && !penTouching(e)) { act = { type: 'penwait', pid: e.pointerId }; return; }
   startAction(e);
 }
 
 /* ---------- ペンが本当に触れているか ----------
    ペンによっては、触れる少し手前から「押した」と知らせてくる（そのときの筆圧は 0 かごく小さい）。
    筆圧が S.penMin 以上なら触れているとみなす。書いている途中は 7 割まで下がるまで続ける（途切れにくく） */
+// ペンのサイドボタン（右クリックのボタン）が押されている
+const penBarrel = e => e.pointerType === 'pen' && (e.button === 2 || (e.buttons & 2) !== 0);
 const penTouching = (e, keep = false) => S.penMin <= 0 || e.pressure >= (keep ? S.penMin * 0.7 : S.penMin);
 // 書いている途中でペンが浮いた → そこで終えて、また触れるのを待つ
 function liftPen(e) {
@@ -1204,8 +1207,8 @@ function liftPen(e) {
 
 function startAction(e) {
   const x = e.clientX, y = e.clientY;
-  // 中ボタン・右ボタン（マウス）・Space・移動ツール・指（設定による）→ 画面の移動
-  const rightDrag = e.button === 2 && e.pointerType === 'mouse';
+  // 中ボタン・右ボタン（マウス）・ペンのサイドボタン・Space・移動ツール・指（設定による）→ 画面の移動
+  const rightDrag = (e.button === 2 && e.pointerType === 'mouse') || penBarrel(e);
   if (e.button === 1 || rightDrag || spaceDown || S.tool === 'hand' || (e.pointerType === 'touch' && fingerPans())) {
     act = { type: 'pan', pid: e.pointerId, lx: x, ly: y };
     setCursor();
@@ -2566,7 +2569,7 @@ function startSync() {
   if (window.Sync) return;
   if (locked()) setGate('checking');
   App.setSyncStatus(navigator.onLine ? 'syncing' : 'offline');
-  const url = './sync.js?v=42' + (syncTries++ ? '&r=' + syncTries : '');
+  const url = './sync.js?v=43' + (syncTries++ ? '&r=' + syncTries : '');
   return import(url)
     .then(() => swCacheNow())
     .catch(err => {
