@@ -1204,7 +1204,9 @@ function liftPen(e) {
 
 function startAction(e) {
   const x = e.clientX, y = e.clientY;
-  if (e.button === 1 || spaceDown || S.tool === 'hand' || (e.pointerType === 'touch' && fingerPans())) {
+  // 中ボタン・右ボタン（マウス）・Space・移動ツール・指（設定による）→ 画面の移動
+  const rightDrag = e.button === 2 && e.pointerType === 'mouse';
+  if (e.button === 1 || rightDrag || spaceDown || S.tool === 'hand' || (e.pointerType === 'touch' && fingerPans())) {
     act = { type: 'pan', pid: e.pointerId, lx: x, ly: y };
     setCursor();
     return;
@@ -2564,7 +2566,7 @@ function startSync() {
   if (window.Sync) return;
   if (locked()) setGate('checking');
   App.setSyncStatus(navigator.onLine ? 'syncing' : 'offline');
-  const url = './sync.js?v=41' + (syncTries++ ? '&r=' + syncTries : '');
+  const url = './sync.js?v=42' + (syncTries++ ? '&r=' + syncTries : '');
   return import(url)
     .then(() => swCacheNow())
     .catch(err => {
