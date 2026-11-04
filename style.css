@@ -221,6 +221,16 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .tpl-use canvas { position: static; flex: none; border-radius: 6px; background: var(--paper); border: 1px solid var(--line); }
 .tpl-use span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
+/* 構造式 */
+#pop-chem { width: 340px; }
+.chem-row { display: flex; gap: 6px; }
+.chem-in { flex: 1; min-width: 0; font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; -webkit-user-select: text; user-select: text; }
+.chem-go { flex: none; padding: 7px 14px; border-radius: 8px; background: var(--accent); color: #fff; font-weight: 600; }
+.chem-go:disabled { opacity: .5; }
+.chem-ex { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+.chem-ex button { padding: 4px 8px; border-radius: 7px; background: var(--hover); font-size: 12px; }
+.chem-ex button:hover { color: var(--accent); }
+
 /* ポップオーバー */
 .pop { position: fixed; z-index: 20; padding: 10px; min-width: 240px; max-width: calc(100vw - 20px); max-height: calc(100dvh - 20px); overflow-y: auto; overscroll-behavior: contain; }
 .pop[hidden] { display: none; }

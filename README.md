@@ -6,6 +6,7 @@
 - 定規（直線・関数 y = f(x)・媒介変数 x = f(t), y = g(t)）
 - 画像・PDF の取り込み、PNG 書き出し（選択範囲だけも可）、JSON バックアップ
 - テンプレート（よく使う図を保存して一発で呼び出す）
+- 構造式（名前か SMILES から有機化合物の骨格構造式を作って置く。英語名は PubChem で調べる）
 - ボードのフォルダ分け、ダークモード、オフライン対応（ホーム画面に追加して使える）
 - Google ログインでのクラウド同期（Firebase、任意）
 
@@ -119,6 +120,8 @@ python tools/make_dist.py
 | `app.js` | 描画・操作・保存（端末内の IndexedDB） |
 | `sync.js` | Firebase とのクラウド同期（ログイン時に読み込む） |
 | `ruler.js` | 定規 |
+| `chem.js` | 構造式 |
+| `vendor/` | 構造式の配置に使う [SmilesDrawer](https://github.com/reymond-group/smilesDrawer)（MIT ライセンス） |
 | `style.css` | 見た目 |
 | `sw.js` | Service Worker（オフライン対応） |
 | `firebase-config.js` | Firebase の設定と、クラウドに保存してよいアカウント |

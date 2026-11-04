@@ -19,7 +19,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
-<link rel="stylesheet" href="style.css?v=43">
+<link rel="stylesheet" href="style.css?v=44">
 </head>
 <body>
 <!-- ログイン画面（許可したアカウントでログインするまで、ノートを見せない） -->
@@ -61,6 +61,7 @@
     <button class="ibtn" id="btn-ruler" data-icon="ruler" title="定規 (R)"></button>
     <button class="ibtn" id="btn-import" data-icon="image" title="画像・PDF を取り込む（ドラッグ＆ドロップ・貼り付けでも可）"></button>
     <button class="ibtn pop-trigger" id="btn-tpl" data-icon="shapes" title="テンプレート"></button>
+    <button class="ibtn pop-trigger" id="btn-chem" data-icon="benzene" title="構造式"></button>
     <span class="sep"></span>
     <button class="ibtn" id="btn-undo" data-icon="undo" title="元に戻す (Ctrl+Z)"></button>
     <button class="ibtn" id="btn-redo" data-icon="redo" title="やり直す (Ctrl+Shift+Z)"></button>
@@ -131,6 +132,17 @@
   <div id="tpl-list"></div>
 </div>
 
+<div id="pop-chem" class="pop chip" hidden>
+  <div class="pop-label">構造式（骨格構造式を作って、画面の真ん中に置きます）</div>
+  <div class="chem-row">
+    <input id="chem-q" class="chem-in" list="chem-names" placeholder="名前か SMILES" autocomplete="off" spellcheck="false" enterkeyhint="go">
+    <button id="chem-go" class="chem-go">置く</button>
+  </div>
+  <datalist id="chem-names"></datalist>
+  <div class="chem-ex" id="chem-ex"></div>
+  <p class="hint">日本語名（よく使うもの）・英語名（aspirin、caffeine など。PubChem で調べるのでネットが必要）・SMILES（CCO、c1ccccc1 など）で入力できます。色と太さはペンの設定を使います。</p>
+</div>
+
 <div id="pop-sync" class="pop chip" hidden>
   <div class="pop-label">クラウド同期</div>
   <div id="sync-user" class="sync-user"></div>
@@ -190,8 +202,9 @@
 </div>
 
 <!-- 更新したら v= の数字を上げる（古いファイルがキャッシュに残らないように） -->
-<script src="firebase-config.js?v=43"></script>
-<script src="ruler.js?v=43"></script>
-<script src="app.js?v=43"></script>
+<script src="firebase-config.js?v=44"></script>
+<script src="ruler.js?v=44"></script>
+<script src="app.js?v=44"></script>
+<script src="chem.js?v=44"></script>
 </body>
 </html>
