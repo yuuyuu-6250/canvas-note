@@ -1,8 +1,8 @@
 <!doctype html>
 <!--
   新しいページの雛形。このファイルをコピーして、名前を変えて使う（例：help.html）
-  ・色や角丸は style.css の変数（--text, --accent など）を使うと、ダークモードに自動で合う
-  ・style.css?v= の数字は index.html と同じにそろえる（更新したら一緒に上げる）
+  ・色や角丸は css/style.css の変数（--text, --accent など）を使うと、ダークモードに自動で合う
+  ・css/style.css?v= の数字は index.html と同じにそろえる（更新したら一緒に上げる）
   ・<main> の中の「部品の見本」は、要らないものを消して使う
 -->
 <html lang="ja">
@@ -20,8 +20,8 @@
     document.querySelector('meta[name="theme-color"]').content = dark ? '#1b1c20' : '#f6f7f9'; // 上のバーの色
   } catch (e) {}
 </script>
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=44">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css?v=46">
 <style>
   /* ノート用の「スクロールさせない・文字を選ばせない」設定を、ふつうのページ用に戻す */
   html { height: auto; overflow-y: auto; }

@@ -13,8 +13,8 @@
     document.querySelector('meta[name="theme-color"]').content = dark ? '#1b1c20' : '#f6f7f9'; // 上のバーの色
   } catch (e) {}
 </script>
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=44">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css?v=46">
 <style>
   html { height: auto; overflow-y: auto; }
   body { height: auto; overflow: visible; overscroll-behavior: auto; -webkit-user-select: text; user-select: text; touch-action: pan-y; }
@@ -30,9 +30,11 @@
 <body>
 <main>
   <a class="back" href="./">← ノートに戻る</a>
-  <h1>変更履歴 <small style="font-size:12px;color:var(--muted);font-weight:400">現在 v44</small></h1>
+  <h1>変更履歴 <small style="font-size:12px;color:var(--muted);font-weight:400">現在 v46</small></h1>
 
   <ul class="log">
+    <li><b>v46</b>: ファイルを整理（css/・js/・img/ に分けた）</li>
+    <li><b>v45</b>: 取り込んだ PDF・画像の表示を軽く（表示する大きさに合わせた縮小版を使う、読み込んだ画像の所だけ描き直す）</li>
     <li><b>v44</b>: 構造式ツールを追加（名前か SMILES から有機化合物の骨格構造式を作って置く）</li>
     <li><b>v43</b>: ペンのサイドボタン（右クリックのボタン）を押しながら動かして画面を移動できるように</li>
     <li><b>v42</b>: マウスの右ボタンでドラッグして画面を移動できるように</li>

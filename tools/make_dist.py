@@ -11,8 +11,11 @@ OUT = ROOT / 'dist' / 'canvas-note.zip'
 
 # そのまま入れるファイル
 FILES = [
-    'index.html', 'changelog.html', 'page-template.html', '403.html', '404.html', '418.html', 'pict/403.png', 'pict/404.png', 'pict/418.png', 'app.js', 'sync.js', 'ruler.js', 'chem.js', 'vendor/smiles-drawer.min.js', 'vendor/smiles-drawer.LICENSE.md', 'style.css',
-    'sw.js', 'manifest.webmanifest', 'icon.svg', 'README.md',
+    'index.html', 'changelog.html', 'page-template.html', '403.html', '404.html', '418.html',
+    'css/style.css',
+    'js/app.js', 'js/sync.js', 'js/ruler.js', 'js/chem.js', 'js/vendor/smiles-drawer.min.js', 'js/vendor/smiles-drawer.LICENSE.md',
+    'img/icon.svg', 'img/403.png', 'img/404.png', 'img/418.png',
+    'sw.js', 'manifest.webmanifest', 'README.md',
 ]
 
 CONFIG = """// Firebase の設定。null のままだとクラウド同期はオフ（ログイン画面も出ず、端末内だけに保存）。

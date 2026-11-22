@@ -275,36 +275,72 @@ function pressureShape(st) {
 /* ---------- 画像（取り込んだ画像・PDF のページ） ----------
    線と同じ並びに { t: 'img', a: 画像の id, w: 0, p: [左上x, 左上y, 0, 右下x, 右下y, 0] } として入れる。
    2点の「線」として扱えるので、移動・複製・拡大縮小・元に戻す・同期はそのまま使える。
-   画像そのもの（ファイル）は IndexedDB の assets に置き、表示用に読み込んだものは数を絞って覚えておく */
+   画像そのもの（ファイル）は IndexedDB の assets に置き、表示用に読み込んだものは数を絞って覚えておく。
+   表示用は、画面に出る大きさに合わせた縮小版を作って使う（小さく表示しているのに大きな画像を
+   毎回縮めて描くと重く、メモリもすぐ足りなくなるので） */
 const isImg = st => st.t === 'img';
-const bitmaps = new Map();      // 画像の id -> { bm, px, used } または { loading } または { missingAt }
+const LEVELS = [400, 800, 0];   // 縮小版の幅（px）。0 は元の大きさ
+const FULL = LEVELS.length - 1;
+const assetInfo = new Map();    // 画像の id -> { w: 元の幅 } または { missingAt }（見つからなかった）
+const bitmaps = new Map();      // '画像の id|段' -> { bm, px, used } または { loading }
 let bitmapPixels = 0;
 const BITMAP_BUDGET = 48e6;     // 表示用に覚えておく画素数の上限（多すぎると端末のメモリが足りなくなる）
+// 画面で need px の幅に出すときに使う段（それ以上の幅がある、いちばん小さい縮小版）
+function levelFor(id, need) {
+  let lv = 0;
+  while (lv < FULL && LEVELS[lv] < need) lv++;
+  const info = assetInfo.get(id);
+  if (info && info.w && LEVELS[lv] >= info.w) lv = FULL; // 元が小さい画像は縮小版を作らない
+  return lv;
+}
 // fetch：この端末に無いとき、クラウドから取ってくるか（「この端末だけ」の画像は取りに行かない）
-function getBitmap(id, fetch = true) {
-  const e = bitmaps.get(id);
-  if (e && e.bm) { e.used = performance.now(); return e.bm; }
-  if (!e || (e.missingAt && performance.now() - e.missingAt > 5000)) loadBitmap(id, fetch);
+// need：画面に出る幅（端末の px）。ちょうどよい段がまだ無いときは、覚えているほかの段で代わりに描く
+function getBitmap(id, fetch = true, need = Infinity) {
+  const now = performance.now(), info = assetInfo.get(id);
+  if (info && info.missingAt) {
+    if (now - info.missingAt <= 5000) return null;
+    assetInfo.delete(id); // 少し待ったので探し直す
+  }
+  const lv = levelFor(id, need), e = bitmaps.get(id + '|' + lv);
+  if (e && e.bm) { e.used = now; return e.bm; }
+  if (!e) loadBitmap(id, lv, fetch);
+  // 代わり：大きい段を優先（にじまない）、無ければ小さい段
+  for (let i = lv + 1; i <= FULL; i++) { const o = bitmaps.get(id + '|' + i); if (o && o.bm) { o.used = now; return o.bm; } }
+  for (let i = lv - 1; i >= 0; i--) { const o = bitmaps.get(id + '|' + i); if (o && o.bm) { o.used = now; return o.bm; } }
   return null;
 }
-const bitmapMissing = id => { const e = bitmaps.get(id); return !!(e && e.missingAt); };
-function loadBitmap(id, fetch = true) {
-  const old = bitmaps.get(id);
+const bitmapMissing = id => { const info = assetInfo.get(id); return !!(info && info.missingAt); };
+// その画像を使っている所のタイルだけ作り直す（全部作り直すと、ページ数の多い PDF で重い）
+function redrawAsset(id) {
+  if (S.board) for (const st of S.strokes) if (isImg(st) && st.a === id) invalidateTiles(bbox(st));
+  renderMainSoon();
+}
+function loadBitmap(id, lv = FULL, fetch = true) {
+  const key = id + '|' + lv, old = bitmaps.get(key);
   if (old && old.bm) return Promise.resolve(old.bm);
   if (old && old.loading) return old.loading;
   const entry = {};
-  bitmaps.set(id, entry);
+  bitmaps.set(key, entry);
   entry.loading = (async () => {
     let rec = await Store.getAsset(id);
     // この端末にない → クラウドから取ってくる（別の端末で取り込んだ画像）
     if (!rec && fetch && window.Sync && window.Sync.fetchAsset) rec = await window.Sync.fetchAsset(id).catch(() => null);
     if (!rec) {
       // 無かった。「この端末だけ」の画像はこの先も来ないので探し直さない（クラウドの画像は少し待ってもう一度）
-      entry.loading = null; entry.missingAt = performance.now() + (fetch ? 0 : 1e12);
-      clearTiles(); renderMainSoon(); // 「この端末にない画像」の表示にする
+      bitmaps.delete(key);
+      assetInfo.set(id, { missingAt: performance.now() + (fetch ? 0 : 1e12) });
+      redrawAsset(id); // 「この端末にない画像」の表示にする
       return null;
     }
-    const bm = await createImageBitmap(rec.blob);
+    assetInfo.set(id, { w: rec.w });
+    const tw = LEVELS[lv], small = tw && rec.w && tw < rec.w;
+    if (lv !== FULL && !small) { bitmaps.delete(key); return loadBitmap(id, FULL, fetch); } // 縮めるまでもない
+    let bm = null;
+    if (small) { // 読み込みながら縮める（対応していない端末では元の大きさのまま）
+      const th = Math.max(1, Math.round(rec.h * tw / rec.w));
+      bm = await createImageBitmap(rec.blob, { resizeWidth: tw, resizeHeight: th, resizeQuality: 'high' }).catch(() => null);
+    }
+    if (!bm) bm = await createImageBitmap(rec.blob);
     Object.assign(entry, { bm, px: bm.width * bm.height, used: performance.now(), loading: null });
     bitmapPixels += entry.px;
     // 覚えすぎたら、しばらく使っていないものから手放す
@@ -312,18 +348,23 @@ function loadBitmap(id, fetch = true) {
       const old = [...bitmaps.entries()].filter(([, e]) => e.bm && performance.now() - e.used > 1000).sort((a, b) => a[1].used - b[1].used);
       for (const [k, e] of old) { if (bitmapPixels <= BITMAP_BUDGET) break; e.bm.close(); bitmapPixels -= e.px; bitmaps.delete(k); }
     }
-    clearTiles(); renderMainSoon();
+    redrawAsset(id);
     return bm;
-  })().catch(() => { entry.loading = null; entry.missingAt = performance.now(); return null; });
+  })().catch(() => {
+    bitmaps.delete(key);
+    assetInfo.set(id, { missingAt: performance.now() });
+    return null;
+  });
   return entry.loading;
 }
 function drawImageObj(c, st) {
-  const [x0, y0, , x1, y1] = st.p, bm = getBitmap(st.a, !st.nc);
+  const [x0, y0, , x1, y1] = st.p, m = c.getTransform(), k = Math.hypot(m.a, m.b) || 1;
+  const bm = getBitmap(st.a, !st.nc, (x1 - x0) * k); // 画面に出る幅（端末の px）に合った縮小版
   if (bm) {
     c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
     c.drawImage(bm, x0, y0, x1 - x0, y1 - y0);
   } else { // 読み込み中、またはこの端末に無い画像
-    const m = c.getTransform(), k = Math.hypot(m.a, m.b) || 1, w = x1 - x0, h = y1 - y0;
+    const w = x1 - x0, h = y1 - y0;
     c.fillStyle = 'rgba(148,163,184,.15)'; c.fillRect(x0, y0, w, h);
     c.strokeStyle = 'rgba(148,163,184,.6)'; c.lineWidth = 1.5 * DPR / k; c.strokeRect(x0, y0, w, h);
     if (bitmapMissing(st.a)) {
@@ -2570,7 +2611,7 @@ function startSync() {
   if (window.Sync) return;
   if (locked()) setGate('checking');
   App.setSyncStatus(navigator.onLine ? 'syncing' : 'offline');
-  const url = './sync.js?v=44' + (syncTries++ ? '&r=' + syncTries : '');
+  const url = './sync.js?v=46' + (syncTries++ ? '&r=' + syncTries : '');
   return import(url)
     .then(() => swCacheNow())
     .catch(err => {
@@ -2585,7 +2626,7 @@ function swCacheNow() {
   if (!navigator.serviceWorker || !navigator.serviceWorker.controller && !navigator.serviceWorker.ready) return;
   navigator.serviceWorker.ready.then(reg => {
     const page = location.href.split('#')[0];
-    const extra = ['manifest.webmanifest', 'icon.svg'].map(f => new URL(f, location.href).href); // ホーム画面に追加したとき用
+    const extra = ['manifest.webmanifest', 'img/icon.svg'].map(f => new URL(f, location.href).href); // ホーム画面に追加したとき用
     const urls = [page, ...extra, ...performance.getEntriesByType('resource').map(e => e.name)];
     if (reg.active) reg.active.postMessage({ type: 'cache', page, urls });
   }).catch(() => {});

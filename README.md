@@ -91,9 +91,9 @@ window.ALLOWED_EMAILS = ['you@gmail.com'];
 ブラウザや Service Worker が古いファイルを使い続けないよう、変更のたびに版の番号を上げます。
 
 - `index.html` と `changelog.html` の `?v=数字` をすべて同じ数字に上げる
-- `app.js` の中の `sync.js?v=数字` も同じ数字にする
+- `js/app.js` の中の `sync.js?v=数字` も同じ数字にする
 - `changelog.html` の先頭に `vXX: 変更内容` を 1 行足し、「現在 vXX」を更新する
-- 自分で足したページ（`page-template.html` から作ったもの）やエラーページ（`403.html` など）の `style.css?v=数字` も同じ数字にする
+- 自分で足したページ（`page-template.html` から作ったもの）やエラーページ（`403.html` など）の `css/style.css?v=数字` も同じ数字にする
 
 ## 新しいページを作る
 
@@ -117,16 +117,18 @@ python tools/make_dist.py
 | ファイル | 役割 |
 | --- | --- |
 | `index.html` | 画面 |
-| `app.js` | 描画・操作・保存（端末内の IndexedDB） |
-| `sync.js` | Firebase とのクラウド同期（ログイン時に読み込む） |
-| `ruler.js` | 定規 |
-| `chem.js` | 構造式 |
-| `vendor/` | 構造式の配置に使う [SmilesDrawer](https://github.com/reymond-group/smilesDrawer)（MIT ライセンス） |
-| `style.css` | 見た目 |
+| `js/app.js` | 描画・操作・保存（端末内の IndexedDB） |
+| `js/sync.js` | Firebase とのクラウド同期（ログイン時に読み込む） |
+| `js/ruler.js` | 定規 |
+| `js/chem.js` | 構造式 |
+| `js/vendor/` | 構造式の配置に使う [SmilesDrawer](https://github.com/reymond-group/smilesDrawer)（MIT ライセンス） |
+| `css/style.css` | 見た目 |
 | `sw.js` | Service Worker（オフライン対応） |
 | `firebase-config.js` | Firebase の設定と、クラウドに保存してよいアカウント |
 | `firestore.rules` | Firestore のセキュリティルール（Firebase コンソールに貼る） |
 | `changelog.html` | 変更履歴 |
 | `page-template.html` | 新しいページを作るときの雛形 |
-| `403.html` `404.html` `418.html`、`pict/` | エラーページ（404 は存在しない URL のときに GitHub Pages が自動で出す） |
+| `403.html` `404.html` `418.html` | エラーページ（404 は存在しない URL のときに GitHub Pages が自動で出す） |
+| `img/` | アイコンとエラーページの画像 |
+| `manifest.webmanifest` | ホーム画面に追加したときの名前・アイコン |
 | `tools/make_dist.py` | 配布用 zip を作る |

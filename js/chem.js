@@ -3,7 +3,7 @@
    構造式（app.js の後に読み込む。S, $, uid, placeTemplate などを使う）
    SMILES・英語名・よく使う日本語名から骨格構造式を作り、ふつうの線としてキャンバスに置く
    （置いたあとは手で書いた線と同じ：動かす・回す・色を変える・テンプレートに保存できる）
-   - 原子の並べ方は SmilesDrawer（vendor/、MIT）に任せ、結合の線と原子記号はここで描く
+   - 原子の並べ方は SmilesDrawer（js/vendor/、MIT）に任せ、結合の線と原子記号はここで描く
    - 英語名は PubChem で SMILES に変える（ネットが必要）
    ========================================================= */
 const CHEM_BOND = 40; // 結合1本の長さ（置くときの画面px）
@@ -36,7 +36,7 @@ function loadSmilesDrawer() {
   if (window.SmilesDrawer) return Promise.resolve();
   return sdLoading || (sdLoading = new Promise((ok, ng) => {
     const s = document.createElement('script');
-    s.src = 'vendor/smiles-drawer.min.js?v=2.1.7';
+    s.src = 'js/vendor/smiles-drawer.min.js?v=2.1.7';
     s.onload = ok;
     s.onerror = () => { sdLoading = null; s.remove(); ng(new Error('構造式の部品を読み込めませんでした（ネットにつないでもう一度）')); };
     document.head.appendChild(s);
